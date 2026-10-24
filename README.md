@@ -53,10 +53,12 @@ The website never exposes the service-role key to the browser. The admin page is
 1. Push this repository to GitHub.
 2. In Cloudflare Dashboard, choose Workers & Pages → Create application → Pages → Connect to Git.
 3. Select the repository and use the build command `npm run build`; use the generated Nitro output as configured by the repository.
-4. Add the public build variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
-5. Add runtime variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`, and add `SUPABASE_SERVICE_ROLE_KEY` as an encrypted secret. Never add the service key with a `VITE_` prefix.
-6. Deploy, then set the production Supabase Site URL and admin redirect URLs to the deployed domain.
-7. Add the custom domain in Cloudflare Pages → Custom domains. After code changes, push to the connected branch to redeploy.
+4. In the Cloudflare build/deployment environment, add the public build variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
+5. Add runtime variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` as dashboard variables, and add `SUPABASE_SERVICE_ROLE_KEY` under **Secrets** only. Never add the service key with a `VITE_` prefix.
+6. Keep `wrangler.jsonc` in the repository. Its `keep_vars: true` setting tells Wrangler not to delete dashboard-managed variables when a deployment config is applied. It intentionally contains no `vars` values and no secrets.
+7. If using a Pages Git build, keep the two `VITE_*` values in the Cloudflare build-environment settings because Vite embeds them during `npm run build`; `keep_vars` protects runtime Wrangler variables but cannot retroactively change an already-built browser bundle.
+8. Deploy, then set the production Supabase Site URL and admin redirect URLs to the deployed domain.
+9. Add the custom domain in Cloudflare Pages → Custom domains. After code changes, push to the connected branch to redeploy.
 
 ## Launch checklist
 
